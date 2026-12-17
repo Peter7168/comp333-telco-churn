@@ -44,7 +44,7 @@ def history(layer, name):
     """Version log of a Delta table (empty when Delta is not installed)."""
     if not HAS_DELTA:
         return []
-    return DeltaTable(str(_path(layer, name))).history()
+    return list(DeltaTable(str(_path(layer, name))).history())
 
 
 def to_warehouse(df, name):

@@ -12,7 +12,7 @@ from src import lake
 from src.config import LEAKY_COLUMNS, ROOT, TABLES, TARGET
 from src.experiments import split_dev_test
 
-OUT = ROOT / "prompts" / "07_direct_prediction" / "llm_inputs"
+OUT = ROOT / "prompts" / "08_direct_prediction" / "llm_inputs"
 ANSWERS = TABLES / "llm_test_answers.csv"
 DROP = ["customer_id", "tenure_s2", "total_charges_s2"] + LEAKY_COLUMNS
 

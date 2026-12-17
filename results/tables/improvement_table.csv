@@ -1,0 +1,5 @@
+step,cv_f1,cv_f1_std,n_features,test_f1,baseline_cv_f1,delta_cv,baseline_test_f1,delta_test
+baseline,0.6909,0.023,34,0.6985,0.6909,0.0,0.6985,0.0
+cleaning,0.6991,0.0196,37,0.68,0.6909,0.0082,0.6985,-0.0185
+transformation,0.6936,0.0171,1155,0.6937,0.6909,0.0027,0.6985,-0.0048
+feature selection,0.6942,0.0129,65,0.6988,0.6909,0.0033,0.6985,0.0003

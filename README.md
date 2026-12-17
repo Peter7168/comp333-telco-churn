@@ -1,95 +1,70 @@
-# Telco Customer Churn
+# Telco Customer Churn: an LLM-assisted pipeline
 
-**COMP 333 · Team Stats and Furious**
-Mohammed Al-Nabulsi, Mehran Bordbar, Marc El Haddad, Samer Hasna, Peter Samaha, Boudy Joe Samaha, Georges Ojeil
+**COMP 333 · Team 8 (Stats and Furious)**
+Mohammed Al-Nabulsi, Samer Hasna, Marc El Haddad, Mehran Bordbar, Peter Samaha, Boudy Joe Samaha
 
-We predict whether a telecom customer will cancel their service (**binary classification**),
-using two IBM data sources about the same 7,043 customers.
+We predict whether a telecom customer will cancel their service (**binary classification**,
+target `churn`), using two IBM data sources about the same 7,043 customers.
+**Metric: binary F1 for churn = 1**, used for every comparison.
 
-[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Peter7168/comp333-telco-churn/blob/main/notebooks/COMP333_Telco_Churn_Colab.ipynb)
+**LLMs used:** Claude Opus 5.5 (Anthropic) and ChatGPT (OpenAI, version in `prompts/`)
+
+[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Peter7168/comp333-telco-churn/blob/main/notebooks/COMP333_Final_Pipeline.ipynb)
+
+Colab: https://colab.research.google.com/github/Peter7168/comp333-telco-churn/blob/main/notebooks/COMP333_Final_Pipeline.ipynb
 
 ## Repository
 
-| Folder | Contents |
+| Path | Contents |
 |---|---|
-| `presentation/` | Slides |
-| `notebooks/` | Google Colab notebook that runs everything step by step |
-| `src/` | Pipeline code, one file per step |
-| `dashboard/` | Streamlit dashboard with live predictions |
+| `slides.pdf` | Presentation slides |
+| `notebooks/` | The final Colab notebook (only the final pipeline) |
+| `prompts/` | Every prompt and full LLM response, by stage and by LLM, plus what we decided (`decision.md`) |
+| `results/` | Improvement table (`results/tables/improvement_table.csv`), LLM comparison (`llm_vs_pipeline.csv`) and all experiment tables |
 | `data/raw/` | The 8 source files (3 CSV + 5 Excel) |
-| `results/tables/` | All results as CSV |
-| `results/figures/` | Charts |
+| `src/` | Pipeline code, one file per step |
 | `tests/` | Automated checks, run on GitHub on every push |
+| `dashboard/` | Streamlit dashboard |
 
-**Tools:** Google Colab, pandas, scikit-learn, Feature-engine, Delta Lake, SQLite, Streamlit.
+## Improvement over the baseline
+
+Same model at every step (HistGradientBoosting). CV F1 is 5-fold cross-validation on the 80%
+development set, used for decisions; test F1 is the locked 20% test set (1,409 customers).
+
+| Step | CV F1 | Delta | Test F1 | Delta |
+|---|---|---|---|---|
+| Baseline (integrated data, no preparation) | 0.691 | | 0.699 | |
+| Cleaning | 0.699 | +0.008 | 0.680 | −0.019 |
+| Transformation | 0.694 | +0.003 | 0.694 | −0.005 |
+| Feature selection | 0.694 | +0.003 | 0.699 | +0.000 |
+
+## Pipeline vs. direct LLM prediction (same 1,409 test customers)
+
+| Predictor | Test F1 |
+|---|---|
+| Our final pipeline | 0.699 |
+| Claude Opus 5.5, direct prediction | 0.666 |
 
 ## How to run
 
-### Option 1: Google Colab (nothing to install)
+**Colab:** click the badge above, then **Runtime → Run all**.
 
-Click **Open in Colab** above, then **Runtime → Run all**.
-The repository is private, so the first cell asks for a GitHub token with read access.
-
-### Option 2: Your computer
-
-Requires Python 3.11+ and Git.
+**Locally** (Python 3.11+):
 
 ```bash
 git clone https://github.com/Peter7168/comp333-telco-churn.git
 cd comp333-telco-churn
-python -m venv .venv
-```
-
-Activate the environment:
-
-* Windows: `.venv\Scripts\activate`
-* Mac / Linux: `source .venv/bin/activate`
-
-Then:
-
-```bash
+python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-python -m src.pipeline           # runs everything (about 6 min)
-streamlit run dashboard/app.py   # opens the dashboard at http://localhost:8501
+python -m src.ingest && python -m src.integrate     # build the integrated table
+python -m src.final_pipeline                        # improvement table
+python -m src.score_llm prompts/08_direct_prediction/claude/predictions.csv claude
 ```
 
-`python -m src.pipeline --skip-experiments` is a 1-minute version that reuses the saved
-experiment results.
-
-## Pipeline
-
-| Step | File | Output |
-|---|---|---|
-| Load the 8 files | `src/ingest.py` | Delta Lake bronze layer |
-| Integrate both sources | `src/integrate.py`, `src/entity_resolution.py`, `src/dependencies.py` | silver layer |
-| Clean | `src/clean.py` | nulls filled, outliers capped |
-| Transform | `src/transform.py`, `src/fe_tools.py` | normalization, scaling, encoding |
-| Build features (ETL) | `src/features.py`, `src/etl.py` | gold layer |
-| Compare every option | `src/experiments.py` | F1 with and without each step |
-| Train and save the model | `src/train.py`, `src/predict.py` | `models/churn_model.joblib` |
-| Charts | `src/figures.py` | `results/figures/` |
-
-## Results
-
-| Stage (logistic regression, 5-fold CV) | F1 |
-|---|---|
-| Raw source 1 | 0.626 |
-| + cleaning | 0.626 |
-| + transformation | 0.632 |
-| + second source | 0.682 |
-| + engineered features | 0.679 |
-
-**Final model:** gradient boosting. On 1,409 test customers held out from the start, it
-catches 288 of the 374 who left (77%). F1 0.695, ROC-AUC 0.90.
+`python -m src.pipeline` runs every experiment from the earlier phase (about 6 minutes).
 
 ## Data sources
 
 * IBM Telco Customer Churn (CSV): https://github.com/IBM/telco-customer-churn-on-icp4d
 * IBM Cognos Analytics 11.1.3 Telco customer churn module (Excel):
   https://community.ibm.com/community/user/businessanalytics/blogs/steven-macko/2019/07/11/telco-customer-churn-1113
-
-## Troubleshooting
-
-* **`python` not recognized (Windows):** reinstall Python with "Add Python to PATH" ticked.
-* **"running scripts is disabled" (Windows):** run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`, then activate again.
-* **First line says `CSV fallback`:** run `pip install deltalake pyarrow`.

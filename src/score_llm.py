@@ -1,7 +1,7 @@
 """Score an LLM's direct churn predictions against our models on the same test set.
 
 The LLM's file needs two columns: row_id and churn (1 = leaves, 0 = stays).
-Run: python -m src.score_llm prompts/07_direct_prediction/claude/predictions.csv claude
+Run: python -m src.score_llm prompts/08_direct_prediction/claude/predictions.csv claude
 """
 import sys
 from pathlib import Path
@@ -9,19 +9,9 @@ from pathlib import Path
 import pandas as pd
 from sklearn.metrics import confusion_matrix, f1_score
 
-from src import lake
+from src import final_pipeline as pipeline
 from src.config import TABLES, TARGET
-from src.experiments import FINAL, prepare_fold, split_dev_test, stage_recipes
 from src.llm_inputs import ANSWERS
-from src.train import best_model_name
-from dataclasses import replace
-
-
-def model_f1(df, recipe):
-    train, test = split_dev_test(df)
-    pipe, X_tr, y_tr, X_te, y_te = prepare_fold(train, test, recipe)
-    pipe.fit(X_tr, y_tr)
-    return f1_score(y_te, pipe.predict(X_te))
 
 
 def run(pred_path, llm):
@@ -37,9 +27,9 @@ def run(pred_path, llm):
     tn, fp, fn, tp = confusion_matrix(merged[TARGET], merged["churn_pred"]).ravel()
     llm_f1 = f1_score(merged[TARGET], merged["churn_pred"])
 
-    df = lake.read("silver", "customers_integrated")
-    baseline = model_f1(df, dict(stage_recipes())["1. raw source 1"])
-    final = model_f1(df, replace(FINAL, model=best_model_name()))
+    dev, test = pipeline.load()
+    baseline = pipeline.test_f1(dev, test, pipeline.BASELINE)
+    final = pipeline.test_f1(dev, test, pipeline.TRANSFORMATION, pipeline.FS_DROP)
 
     row = {"llm": llm, "test_rows": len(merged), "missing_predictions": int(missing),
            "llm_f1": round(llm_f1, 4), "tp": tp, "fp": fp, "fn": fn, "tn": tn,

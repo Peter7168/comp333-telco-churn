@@ -26,3 +26,13 @@ which matches the gap. With our leak-free features, its tuning adds nothing.
 ## What we changed
 Nothing: we kept the default HistGradientBoosting. Threshold tuning is a good idea in general,
 but here it did not help and adds a second thing to tune.
+
+## Codex (gpt-6.3-astra)
+Recommended CatBoost as the main model, with logistic regression, random forest, XGBoost and
+LightGBM as benchmarks, class weights of about 2.77, an F1-tuned threshold chosen on
+out-of-fold predictions, and selection by cross-validated F1.
+
+## Comparison
+Both LLMs said: gradient-boosted trees, class weighting, tune the threshold on training folds
+only, pick by CV F1. CatBoost is not in our environment, so we did not test it; HistGradientBoosting
+is the same family. Threshold tuning did not help on our features (table above).

@@ -27,3 +27,15 @@ the engineered features to the final pipeline.
 
 ## Effect in the improvement table
 Feature selection: CV F1 0.691 → 0.694 (+0.003), test F1 0.699 → 0.699 (+0.000).
+
+## Codex (gpt-6.3-astra)
+Same leakage list (churn label, customer status, churn category and reason, churn score), but
+less decisive on satisfaction score and CLTV ("exclude pending timing verification"). Claude
+measured each column alone (satisfaction score alone gives F1 0.87) and dropped them outright.
+Both said to drop `city` and `zip_code` at first and keep latitude, longitude and population.
+Both said not to add "sources disagree" flags.
+
+## Comparison
+Agreement on dropping `city` made us more confident in it, and our test confirmed it
+(same F1 with 94% fewer columns). Claude's single-column leakage test settled the question Codex
+left open.

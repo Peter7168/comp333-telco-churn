@@ -18,3 +18,14 @@ We kept Yeo-Johnson instead of `log1p` (same purpose, also works on negative val
 0.679 in `exp_normalizers.csv`). We kept one-hot for contract instead of the
 ordinal code (tree model, no difference). One-hot on `city` created 1,090 columns, which led
 to the feature-selection step.
+
+## Codex (gpt-6.3-astra)
+Same core plan as Claude: 0/1 for yes/no columns, one-hot for nominal columns, `log1p` +
+StandardScaler for skewed columns in linear models, no scaling for tree models, no row-wise
+normalization. Differences: it proposed RobustScaler as an option for skewed columns, one-hot
+(not ordinal) for contract, and CatBoost with native categories as the main model.
+
+## Comparison
+Two LLMs agreeing does not make it right, so we checked: our scaler and encoder experiments
+(`results/tables/exp_scalers.csv`, `exp_encoders.csv`) show the same thing both said. Scaling
+matters for logistic regression and KNN, not for the tree model.

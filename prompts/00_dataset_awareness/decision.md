@@ -20,3 +20,13 @@
   We therefore checked every number it gave us against our own tables.
 - To stop the direct prediction from being a memory test, we replaced customer IDs with
   `row_id` in the files we gave it (`08_direct_prediction/llm_inputs/`).
+
+## Codex (gpt-6.3-astra)
+- **Same result as Claude.** From memory it gave 7,043 rows, 21 columns, 26.54% churn
+  (1,869 / 5,174), the 11 blank `TotalCharges`, the original file name and the Kaggle and IBM
+  GitHub links. All correct.
+- It also refused to complete the three rows and offered code to look them up instead.
+
+## Comparison
+Both LLMs know this dataset at the summary level and neither can recite its rows. The
+anonymized `row_id` in the prediction files applies to both.

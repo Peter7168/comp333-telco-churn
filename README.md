@@ -7,7 +7,7 @@ We predict whether a telecom customer will cancel their service (**binary classi
 target `churn`), using two IBM data sources about the same 7,043 customers.
 **Metric: binary F1 for churn = 1**, used for every comparison.
 
-**LLMs used:** Claude Opus 5.5 (Anthropic) and ChatGPT (OpenAI, version in `prompts/`)
+**LLMs used:** Claude Opus 5.5 (Anthropic) and OpenAI Codex CLI with gpt-6.3-astra
 
 [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Peter7168/comp333-telco-churn/blob/main/notebooks/COMP333_Final_Pipeline.ipynb)
 
@@ -44,6 +44,7 @@ development set, used for decisions; test F1 is the locked 20% test set (1,409 c
 |---|---|
 | Our final pipeline | 0.699 |
 | Claude Opus 5.5, direct prediction | 0.666 |
+| Codex gpt-6.3-astra, direct prediction | 0.685 |
 
 ## How to run
 

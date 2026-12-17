@@ -28,3 +28,8 @@ improvement-table deltas (all below 0.02) as noise.
 Claude's "F1 0.72 is trustworthy" is about its own pipeline, which includes the Cognos contract
 (see `02_data_integration/decision.md`). Its last limit, "Cognos has label-related edits, so
 real-world F1 may be lower", is exactly why we did not use that column.
+
+## Codex (gpt-6.3-astra)
+Same checklist as Claude (single use of the test set, bootstrap intervals, comparison with
+baselines, leakage checks), plus an ablation without the conflicting source columns "to detect
+integration artifacts". That ablation is exactly the check behind our integration decision.

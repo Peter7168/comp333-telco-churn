@@ -35,3 +35,31 @@ difference: none (CV F1 0.679 vs 0.678, `results/tables/exp_nulls.csv`, constant
 Two columns we do take from Cognos, `internet_type` (61 "Cable" customers who are fiber in
 source 1 all churn) and `number_of_dependents` (34 customers all churn), show the same kind of
 label-tied edit. Dropping both lowers CV F1 from 0.694 to 0.670.
+
+## Codex (gpt-6.3-astra)
+- Same join keys and checks (7,043 customers, 0 unmatched, 1,626 zip codes all found).
+- Proposed the Cognos (XLSX) schema as the base, but said **not** to assume Cognos is right when
+  the sources disagree: "XLSX precedence is a proposed baseline that should be validated."
+- Recommended **Experiment D**: keep both versions of every conflicting column
+  (`contract_csv` and `contract_xlsx`, payment method, internet type, dependents, tenure) and
+  pick whatever gives the best F1.
+
+We tested Experiment D for the contract (same model and split):
+
+| Setup | CV F1 (dev) | Test F1 |
+|---|---|---|
+| Source 1 only (ours) | 0.694 | 0.699 |
+| Both contract versions (Codex D) | 0.721 | 0.732 |
+
+Same leak as Claude's suggestion: the extra column only helps on the 265 customers whose
+contract was changed in Cognos, and all of them stayed. Codex's own selection rule ("choose the
+policy with the highest F1") would have picked the leak.
+
+## How the two LLMs together helped
+- Claude spotted that the conflicting rows have 0% or 100% churn and warned against keeping
+  both versions, but still chose Cognos values.
+- Codex was right that neither source should be trusted automatically, but proposed keeping
+  both versions and letting F1 decide.
+- Each one caught the flaw in the other's rule. Combining Codex's "don't trust either source
+  blindly" with Claude's "conflicts are tied to the label" gave our rule: source 1 is the
+  authority for shared columns, no second copies, no disagreement flags.

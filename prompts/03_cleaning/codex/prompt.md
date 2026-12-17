@@ -1,0 +1,1 @@
+Check the integrated data for missing values and outliers. For each one, what do you recommend we do, and why?

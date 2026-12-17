@@ -25,3 +25,13 @@ so the choice does not matter for this model. We kept capping, decided on the de
 
 ## Effect in the improvement table
 Cleaning: CV F1 0.691 → 0.699 (+0.008), test F1 0.699 → 0.680 (−0.019). Within noise.
+
+## Codex (gpt-6.3-astra)
+Same advice as Claude: fill `offer` with an explicit "no offer" category, set `internet_type`
+from `internet_service`, take the complete numeric total charges, **keep outliers** (no capping,
+no deletion), and don't run IQR on zero-inflated columns. It also flagged the satisfaction
+score as a leakage risk rather than an outlier problem.
+
+## Comparison
+Both LLMs said to keep outliers. Our measurement (table above) shows the choice makes no
+real difference for the tree model, so we kept capping, chosen on CV as for every other step.

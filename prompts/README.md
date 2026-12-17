@@ -17,7 +17,8 @@ Responses are copied word for word. What we checked and decided is in each stage
 - **Three separate chats per LLM:**
   1. Dataset-awareness check (`00_dataset_awareness`): no files, answer from memory only.
   2. Pipeline stages (`01` to `07`): one chat with the 8 raw files, questions asked in order.
-  3. Direct prediction (`08_direct_prediction`): only the two files in `llm_inputs/`.
+  3. Direct prediction (`08_direct_prediction`): only the files in `llm_inputs/`, once with
+     code allowed and once with no code (`llm_inputs/no_code/`, 3 chats of about 470 test rows).
 - **Direct-prediction files** (`08_direct_prediction/llm_inputs/`): the training rows with
   `churn`, and our locked test rows without it. Customer IDs are replaced by `row_id` so the LLM
   cannot look customers up from memory. The answers are kept in

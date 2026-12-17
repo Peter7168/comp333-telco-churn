@@ -1,34 +1,26 @@
 # Pipeline vs. direct LLM prediction
 
-We ran the direct prediction two ways, because an LLM given a dataset can either build a
-model or predict by itself:
+## What we asked
+The LLM got `train_with_churn.csv` (5,634 customers with churn) and `test_without_churn.csv`
+(our locked 1,409 test customers, churn removed, IDs replaced by `row_id`) and was asked to
+predict churn for every test row.
 
-1. **With code** (`claude/`): the training rows with churn (5,634) and the test rows without
-   it. The LLM was free to write and run code.
-2. **No code** (`claude_no_code/`): the LLM was told not to write or run code. It read a
-   400-row training sample and predicted each test row by hand. The 1,409 test rows were split
-   into 3 chats of about 470 rows so each chat could read all of its rows.
+## Claude Opus 5.5
+It did not guess row by row: it wrote and ran Python (`claude/code_used.py`), an average of
+logistic regression, random forest and gradient boosting, with a 0.5 cutoff.
 
-Test rows: our locked 1,409 customers, churn removed, IDs replaced by `row_id`.
+| Predictor (same 1,409 test rows, binary F1) | Test F1 |
+|---|---|
+| Baseline model | 0.699 |
+| **Our final pipeline** | **0.699** |
+| Direct LLM: Claude | 0.666 |
 
-| Predictor (same 1,409 test rows) | Test F1 | Churners caught | False alarms |
-|---|---|---|---|
-| **Our final pipeline** | **0.699** | 290 / 374 | 166 |
-| Claude Opus 5.5, with code | 0.666 | 232 / 374 | 91 |
-| Claude Opus 5.5, no code | 0.616 | 235 / 374 | 154 |
-| Baseline model | 0.699 | | |
-
-## What we observe
-- **With code, the LLM builds a small pipeline of its own** (average of logistic regression,
-  random forest and gradient boosting, `claude/code_used.py`). Its choices were close to ours
-  (fill "None", drop city), so the gap is small. It loses mainly because it used a 0.5 cutoff
-  with no class weighting: it optimised accuracy and missed 142 of 374 churners. Its own answer
-  says a lower cutoff would give about 0.70.
-- **Without code, the LLM writes hand rules**: contract, internet type, tenure, electronic
-  check, referrals, dependents. These are the right drivers (they match our permutation
-  importance), but hand rules can't weigh 40 columns at once, and it learned from only 400 rows.
-  The three chats also wrote three different rules for the same task.
-- **Neither beats the trained pipeline.** The LLM finds the right signals, but a model fitted
-  on all training rows with a weighted loss turns them into better predictions.
+## Why ours is higher
+- Claude used a 0.5 cutoff tuned for accuracy and no class weighting, so it only flagged
+  323 customers and missed 142 of the 374 churners (recall 62%). Our model uses
+  `class_weight="balanced"`, which trades a few false alarms for many more churners caught,
+  and F1 rewards that. Claude itself noted a lower cutoff would give about 0.70.
+- Otherwise its choices were close to ours (fill "None", drop city), which is why the gap is
+  small: given the data, the LLM built a small pipeline rather than predicting by reading.
 
 Scores: `results/tables/llm_vs_pipeline.csv` (`python -m src.score_llm ...`).

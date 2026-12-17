@@ -1,3 +1,2 @@
 llm,test_rows,missing_predictions,llm_f1,tp,fp,fn,tn,baseline_model_f1,final_model_f1
 Claude Opus 5.5,1409,0,0.6657,232,91,142,944,0.6985,0.6988
-Claude Opus 5.5 (no code),1409,0,0.616,235,154,139,881,0.6985,0.6988

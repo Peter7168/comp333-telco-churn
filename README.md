@@ -43,8 +43,7 @@ development set, used for decisions; test F1 is the locked 20% test set (1,409 c
 | Predictor | Test F1 |
 |---|---|
 | Our final pipeline | 0.699 |
-| Claude Opus 5.5, direct prediction (wrote its own code) | 0.666 |
-| Claude Opus 5.5, direct prediction (no code, by hand) | 0.616 |
+| Claude Opus 5.5, direct prediction | 0.666 |
 
 ## How to run
 

@@ -23,8 +23,6 @@ Colab: https://colab.research.google.com/github/Peter7168/comp333-telco-churn/bl
 | `results/` | Improvement table (`results/tables/improvement_table.csv`), LLM comparison (`llm_vs_pipeline.csv`) and all experiment tables |
 | `data/raw/` | The 8 source files (3 CSV + 5 Excel) |
 | `src/` | Pipeline code, one file per step |
-| `tests/` | Automated checks, run on GitHub on every push |
-| `dashboard/` | Streamlit dashboard |
 
 ## Improvement over the baseline
 

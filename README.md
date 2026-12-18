@@ -1,7 +1,7 @@
 # Telco Customer Churn: an LLM-assisted pipeline
 
 **COMP 333 · Team 8 (Stats and Furious)**
-Mohammed Al-Nabulsi, Samer Hasna, Marc El Haddad, Mehran Bordbar, Peter Samaha, Boudy Joe Samaha
+Mohammed Al-Nabulsi, Samer Hasna, Marc El Haddad, Georges Ojeil, Mehran Bordbar, Peter Samaha, Boudy Joe Samaha
 
 We predict whether a telecom customer will cancel their service (**binary classification**,
 target `churn`), using two IBM data sources about the same 7,043 customers.

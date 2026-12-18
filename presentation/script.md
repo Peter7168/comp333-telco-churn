@@ -1,19 +1,22 @@
 # Speaking script
-About 1 minute per slide (7 minutes), then a 3-minute demo. The same text is in the speaker notes of `slides.pptx`.
 
-## Slide 1: Which customers will cancel?
+About 1 minute per slide (7 minutes), then a 3-minute demo, then questions. The same text is in the speaker notes of `slides.pptx`.
 
-Hi, we're Team 8. Our project is about a phone and internet company, and we try to predict which customers are going to cancel.
+## Cover
+
+Hi everyone, we're Team 8. Our project is about a phone and internet company, and we try to predict which customers are going to cancel. We built it step by step with the help of two LLMs, Claude and Codex, and checked everything they told us.
+
+## 1. Task, data, metric and baseline
 
 We have 7,043 customers from two IBM sources, 8 files in total, and about a quarter of them left.
 
 We score everything with F1 on the customers who leave. We didn't use accuracy, because if you just say "nobody leaves" you already get 73% accuracy, and that's useless.
 
-Before doing any cleaning, our model gets an F1 of 0.699. That's our baseline.
+Before doing any cleaning, our model gets an F1 of 0.699. That's our baseline. We also kept 1,409 customers aside from the very start to test on.
 
-We used two LLMs to help us build this, Claude and Codex, and the rest of the talk is about how we used them and where we didn't trust them.
+The rest of the talk is about how we used the two LLMs and where we didn't trust them.
 
-## Slide 2: Do the LLMs already know our data?
+## 2. The two LLMs and the dataset-awareness check
 
 We used Claude Opus 5.5 and Codex with gpt-6.3-astra, and we gave them the exact same questions.
 
@@ -23,7 +26,7 @@ Then we gave them 3 real rows and asked them to fill in the rest. Both refused, 
 
 So they know the dataset in general, but not row by row. That means some of their advice might come from memory and not from our files, so we double-checked every number they gave us. And before asking them to predict, we replaced the customer IDs with row numbers so they couldn't just remember the answers.
 
-## Slide 3: Where the LLM was wrong
+## 3. One case where the LLM was wrong
 
 This is the part we're most proud of.
 
@@ -35,7 +38,7 @@ But when we looked closer, all 265 of those customers stayed. Every single one. 
 
 So we said no, and we kept source 1. Lower score, but honest. The lesson for us was: a higher score doesn't mean the LLM is right.
 
-## Slide 4: Did each step help?
+## 4. Improvement table
 
 Here's the table the prof asked for. We start at 0.699 and add one step at a time.
 
@@ -49,7 +52,7 @@ Why are the changes so small? Our model is a tree model, and trees don't really 
 
 And all these differences are smaller than our margin of error, so we're not going to pretend they're big wins.
 
-## Slide 5: Claude vs. Codex
+## 5. Two-LLM comparison: how using both helped
 
 Now Claude against Codex. Same questions to both.
 
@@ -61,7 +64,7 @@ So we gave Claude Codex's answer and asked it to review it. While reviewing it, 
 
 So yes, using two of them helped. Each one caught the other's mistake. Codex was also a bit better at predicting directly, 0.685 against 0.666 for Claude, and we'll see why on the next slide.
 
-## Slide 6: Our pipeline vs. asking the LLM to predict
+## 6. Our pipeline vs. direct LLM prediction
 
 Here we gave each LLM the training data with the answers, and the test customers without the answers, and just said: predict.
 
@@ -75,7 +78,7 @@ Our model gives more weight to the people who leave, so it catches 290 of them, 
 
 To be fair, the gap with Codex is small. With code, an LLM gets close to a basic trained model. But it didn't beat ours.
 
-## Slide 7: How we checked, and what we learned
+## 7. Verification and one lesson learned (+ demo)
 
 Last slide. How do we know our 0.699 is real?
 
@@ -83,11 +86,19 @@ We kept the 1,409 test customers aside from the very start and only used them on
 
 What we learned: a higher score doesn't mean the LLM is right. The best-scoring suggestion we got was a leak. LLMs are really good at giving you a checklist, like "watch out for these leaky columns", but the final call has to be ours.
 
-Everything is on GitHub, every prompt and every answer, and the Colab runs the whole thing. Now we'll show you a quick demo.
+Everything is on GitHub, every prompt and every answer, and the Colab runs the whole thing. Now we'll show you a quick demo, and then we're happy to take questions.
 
-## Demo (about 3 minutes)
-
-1. Open the Colab link. Before the presentation, run everything once (Runtime → Run all) so the outputs are already there.
+--- DEMO (about 3 minutes) ---
+1. Open the Colab. Run everything once before the presentation so the outputs are already there.
 2. Scroll to "Step 3: Feature selection" and run that cell again. Say: "This is the step where both LLMs told us to drop the city column. Watch the score."
-3. Point at the output line: "Same F1, 0.699, but 65 columns instead of over 1,100."
-4. Open GitHub, go to `prompts/05_feature_selection/`. Show `claude/response.md` and `codex/response.md` ("here's where each one recommended it"), then `decision.md` ("and here's how we checked it and what we decided").
+3. Point at the output: "Same F1, 0.699, but 65 columns instead of over 1,100."
+4. Open GitHub, go to prompts/05_feature_selection. Show claude/response.md and codex/response.md: "here's where each one recommended it". Then decision.md: "and here's how we checked it and what we decided".
+
+## Questions
+
+Thanks for listening, we're happy to take your questions.
+
+If asked "why did you reject the LLM's advice on the contract?": all 265 customers whose contract differs between the sources stayed, so that column carries the answer. It's a leak.
+If asked "why F1?": only 26.5% leave, so accuracy rewards saying "nobody leaves".
+If asked "why are the improvements so small?": our final model is a tree model, and trees don't care about scaling or outliers. Logistic regression goes from 0.63 to 0.68 with the same steps.
+If asked "why did the LLMs lose at predicting?": they used their own small models with a default cutoff and missed more of the leavers. Our model weights the leavers, which F1 rewards.
